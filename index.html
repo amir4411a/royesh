@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>رویش | آگاهی، معرفت، امید</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, sans-serif;
+      background: #f5f7f2;
+      color: #173c2b;
+    }
+    header {
+      background: #174b35;
+      color: white;
+      text-align: center;
+      padding: 32px 16px;
+      border-bottom: 4px solid #d5ad50;
+    }
+    header h1 { margin: 0 0 10px; font-size: 32px; }
+    header p { margin: 0; color: #f1d78d; }
+    main {
+      max-width: 650px;
+      margin: 25px auto;
+      padding: 0 16px;
+    }
+    .welcome {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    button {
+      background: white;
+      border: 1px solid #d9e3d9;
+      border-bottom: 3px solid #c9a34b;
+      border-radius: 14px;
+      padding: 22px 10px;
+      color: #174b35;
+      font-family: inherit;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:active { background: #e8f0e9; }
+    button span {
+      display: block;
+      font-size: 27px;
+      margin-bottom: 10px;
+    }
+    #message {
+      background: white;
+      padding: 18px;
+      margin-top: 20px;
+      border-radius: 12px;
+      text-align: center;
+      min-height: 55px;
+    }
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #65796b;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌱 رویش</h1>
+    <p>آگاهی، معرفت، امید</p>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h2>به رویش خوش آمدید</h2>
+      <p>با هم برای رشد فرهنگی و آگاهی بیشتر تلاش می‌کنیم.</p>
+    </section>
+
+    <section class="menu">
+      <button onclick="showMessage('مطالب فرهنگی')">
+        <span>📚</span>مطالب فرهنگی
+      </button>
+      <button onclick="showMessage('ثبت‌نام اعضا')">
+        <span>👤</span>ثبت‌نام اعضا
+      </button>
+      <button onclick="showMessage('اطلاعیه‌ها')">
+        <span>📢</span>اطلاعیه‌ها
+      </button>
+      <button onclick="showMessage('اخبار')">
+        <span>📰</span>اخبار
+      </button>
+      <button onclick="showMessage('مسابقات فرهنگی')">
+        <span>🏆</span>مسابقات فرهنگی
+      </button>
+      <button onclick="showMessage('پیشنهادها و انتقادات')">
+        <span>💡</span>پیشنهادها و انتقادات
+      </button>
+      <button onclick="showMessage('حساب کاربری')">
+        <span>🪪</span>حساب کاربری
+      </button>
+      <button onclick="showMessage('ارتباط با مدیر')">
+        <span>✉️</span>ارتباط با مدیر
+      </button>
+    </section>
+
+    <div id="message">
+      یکی از بخش‌های رویش را انتخاب کنید.
+    </div>
+  </main>
+
+  <footer>
+    رویش؛ آگاهی، معرفت، امید 🌱
+  </footer>
+
+  <script>
+    function showMessage(section) {
+      document.getElementById("message").textContent =
+        "بخش «" + section + "» به‌زودی فعال می‌شود.";
+    }
+  </script>
+</body>
+</html>
