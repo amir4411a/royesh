@@ -1,1840 +1,333 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>رویش</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رویش | آگاهی، معرفت، امید</title>
 <style>
-body {
-  margin: 0;
-  font-family: Tahoma, sans-serif;
-  background: #f7f8f5;
-  text-align: center;
-}
-header {
-  background: #145c38;
-  color: white;
-  padding: 25px;
-}
-h1 { color: #d9b45b; }
-.menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  padding: 20px;
-}
-button {
-  background: #145c38;
-  color: white;
-  border: 2px solid #d9b45b;
-  border-radius: 12px;
-  padding: 22px 8px;
-  font-size: 16px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#edf3ed;color:#20392b;font-family:Tahoma,Arial;line-height:1.9}
+header{background:#145b3a;color:white;text-align:center;padding:22px;border-bottom:5px solid #d5ad53}
+header h1{margin:0;font-size:30px}
+main{max-width:850px;margin:20px auto;padding:12px}
+section{background:white;border-radius:16px;padding:20px;margin-bottom:15px;box-shadow:0 3px 12px #0001}
+h2,h3{color:#145b3a}
+button{border:0;border-radius:9px;padding:11px 16px;margin:4px;background:#17613d;color:white;font:inherit;cursor:pointer}
+.secondary{background:#e8efe9;color:#145b3a}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd8ce;border-radius:8px;font:inherit}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.grid button{min-height:60px}
+.item{border-bottom:1px solid #e6ece7;padding:12px 0}
+.notice{background:#fff7e4;padding:12px;border-right:4px solid #d5ad53;border-radius:8px}
+.score{font-size:22px;font-weight:bold;color:#17613d}
+footer{text-align:center;padding:20px;color:#718075}
 </style>
 </head>
 <body>
-
 <header>
-<h1>رویش 🌱</h1>
+<h1>🌱 رویش</h1>
 <p>آگاهی، معرفت، امید</p>
 </header>
 
-<div class="menu">
-<button onclick="openPage('مطالب فرهنگی')">مطالب فرهنگی</button>
-<button onclick="openPage('ثبت‌نام اعضا')">ثبت‌نام اعضا</button>
-<button onclick="openPage('اطلاعیه‌ها')">اطلاعیه‌ها</button>
-<button onclick="openPage('اخبار')">اخبار</button>
-<button onclick="openPage('مسابقات')">مسابقات</button>
-<button onclick="openPage('پیشنهادها و انتقادات')">پیشنهادها و انتقادات</button>
-<button onclick="openPage('حساب کاربری')">حساب کاربری</button>
-<button onclick="openPage('ارتباط با مدیر')">ارتباط با مدیر</button>
+<main>
+<section id="home">
+<h2>به خانواده رویش خوش آمدی</h2>
+<p id="welcome" class="notice">برای استفاده از بخش‌های اعضا ثبت‌نام کن.</p>
+<div class="grid">
+<button onclick="openMember('culture')">📚 مطالب فرهنگی</button>
+<button onclick="openMember('facts')">📰 اخبار و دانستنی‌ها</button>
+<button onclick="openMember('quiz')">🏆 مسابقات</button>
+<button onclick="openMember('account')">👤 حساب کاربری</button>
+<button onclick="show('announcements')">📢 اطلاعیه‌ها</button>
+<button onclick="show('feedback')">💬 پیشنهاد و انتقاد</button>
+<button onclick="show('contact')">✉️ ارتباط با مدیر</button>
+<button onclick="show('admin')">🔐 پنل مدیریت</button>
 </div>
+<button onclick="show('register')">ثبت‌نام / ورود</button>
+</section>
+
+<section id="register" class="hidden">
+<h2>ثبت‌نام در رویش</h2>
+<p>فقط نام نمایشی خود را وارد کن.</p>
+<form id="registerForm">
+<input id="memberName" maxlength="40" placeholder="نام نمایشی" required>
+<button type="submit">ثبت‌نام و ورود به رویش</button>
+</form>
+<p id="registerMessage"></p>
+<button class="secondary" onclick="show('home')">بازگشت</button>
+</section>
+
+<section id="culture" class="hidden">
+<h2>مطالب فرهنگی</h2>
+<div id="cultureContent"></div>
+<button class="secondary" onclick="move('culture',-1)">قبلی</button>
+<span id="cultureCount"></span>
+<button onclick="move('culture',1)">بعدی</button>
+<button class="secondary" onclick="show('home')">خانه</button>
+</section>
+
+<section id="facts" class="hidden">
+<h2>اخبار و دانستنی‌ها</h2>
+<div id="factsContent"></div>
+<button class="secondary" onclick="move('facts',-1)">قبلی</button>
+<span id="factsCount"></span>
+<button onclick="move('facts',1)">بعدی</button>
+<button class="secondary" onclick="show('home')">خانه</button>
+</section>
+
+<section id="quiz" class="hidden">
+<h2>مسابقات رویش</h2>
+<select id="quizTopic" onchange="renderQuiz()">
+<option>عمومی</option><option>فوتبال</option>
+<option>علوم</option><option>تاریخ اسلام</option>
+<option>جغرافیا</option><option>ادبیات</option>
+</select>
+<div id="quizContent"></div>
+<p id="quizResult"></p>
+<button class="secondary" onclick="show('home')">خانه</button>
+</section>
+
+<section id="account" class="hidden">
+<h2>حساب کاربری</h2>
+<div id="accountContent"></div>
+<button class="secondary" onclick="logout()">خروج از حساب</button>
+<button class="secondary" onclick="show('home')">خانه</button>
+</section>
+
+<section id="announcements" class="hidden">
+<h2>اطلاعیه‌ها</h2>
+<div class="notice">
+<b>به رویش خوش آمدید!</b><br>
+رویش فضایی برای آگاهی، معرفت، امید و یادگیری است.
+در اینجا می‌توانیم داستان‌های آموزنده بخوانیم، دانستنی‌های تازه یاد بگیریم و در مسابقات دوستانه شرکت کنیم.
+با احترام به یکدیگر، پرسشگری، تلاش و همکاری را تمرین می‌کنیم.
+امیدواریم هر بار که به رویش سر می‌زنید، نکته‌ای تازه یاد بگیرید و آن را در زندگی به کار ببرید.
+</div>
+<button onclick="show('home')">خانه</button>
+</section>
+
+<section id="feedback" class="hidden">
+<h2>پیشنهاد و انتقاد</h2>
+<textarea id="feedbackText" rows="4" placeholder="پیام خود را بنویسید"></textarea>
+<button onclick="saveFeedback()">ثبت پیام</button>
+<p id="feedbackMessage"></p>
+<button onclick="show('home')">خانه</button>
+</section>
+
+<section id="contact" class="hidden">
+<h2>ارتباط با مدیر</h2>
+<p>برای ارتباط با مدیر، پیام خود را در بخش پیشنهاد و انتقاد ثبت کنید.</p>
+<button onclick="show('feedback')">ارسال پیام</button>
+<button onclick="show('home')">خانه</button>
+</section>
+
+<section id="admin" class="hidden">
+<h2>پنل مدیریت</h2>
+<p class="notice">رمز این نسخه آزمایشی است و امنیت واقعی ندارد.</p>
+<div id="adminLogin">
+<input id="adminPassword" type="password" placeholder="رمز مدیر">
+<button onclick="adminLogin()">ورود مدیر</button>
+<p id="adminMessage"></p>
+</div>
+<div id="adminContent" class="hidden">
+<h3 id="memberTotal"></h3>
+<h3>اعضا و امتیازها</h3>
+<div id="memberList"></div>
+<h3>پیشنهادها و انتقادها</h3>
+<div id="feedbackList"></div>
+<button onclick="adminLogout()">خروج مدیر</button>
+</div>
+<button onclick="show('home')">خانه</button>
+</section>
+</main>
+
+<footer>رویش | آگاهی، معرفت، امید</footer>
 
 <script>
-function openPage(name) {
-  document.body.innerHTML =
-    '<header><h1>رویش 🌱</h1></header>' +
-    '<h2>' + name + '</h2>' +
-    '<p>محتوای این بخش به‌زودی اضافه می‌شود.</p>' +
-    '<button onclick="location.reload()">بازگشت</button>';
+const ADMIN_PASSWORD="2468";
+
+const stories=[
+["امانت‌داری","بازرگانی بسته‌ای را به امانت گرفت. با وجود دشواری سفر، آن را سالم نگه داشت و به صاحبش بازگرداند. او می‌دانست اعتماد، سرمایه‌ای ارزشمند است.\nپرسش: چرا امانت‌داری مهم است؟"],
+["مهربانی پیامبر (ص)","در روایت‌های تاریخی، پیامبر اسلام (ص) به مهربانی و خوش‌رفتاری شناخته می‌شدند. ایشان با مردم با احترام رفتار می‌کردند و به نیازمندان توجه داشتند.\nپرسش: یک نمونه از مهربانی چیست؟"],
+["دانش و پرسشگری","دانش‌آموزی سؤال‌هایش را یادداشت می‌کرد و برای یافتن پاسخ به کتاب‌ها مراجعه می‌کرد. او فهمید پرسیدن راهی برای یادگیری است.\nپرسش: چرا پرسیدن اهمیت دارد؟"],
+["عدالت","دو دوست اختلاف نظر داشتند. هر دو به حرف یکدیگر گوش دادند و راه‌حلی منصفانه پیدا کردند.\nپرسش: چرا باید به حرف دیگران گوش کنیم؟"],
+["کمک بی‌منت","چند نوجوان کتاب‌های خود را به کتابخانه محله هدیه کردند تا دیگران هم از آن‌ها استفاده کنند.\nپرسش: چه کمک کوچکی می‌توانیم انجام دهیم؟"],
+["راستگویی","دانش‌آموزی اشتباهش را پنهان نکرد و حقیقت را گفت. صداقت او باعث شد دیگران بیشتر به او اعتماد کنند.\nپرسش: راستگویی چه فایده‌ای دارد؟"],
+["احترام به والدین","فرزندی با نظر والدینش موافق نبود، اما با آرامش صحبت کرد و به حرف آن‌ها هم گوش داد.\nپرسش: اختلاف نظر را چگونه حل کنیم؟"],
+["همکاری","دانش‌آموزان برای نمایشگاه مدرسه مسئولیت‌ها را تقسیم کردند و با همکاری موفق شدند.\nپرسش: همکاری چه فایده‌ای دارد؟"],
+["امید و تلاش","کشاورزی پس از یک فصل دشوار، روش کارش را بهتر کرد و برای آینده برنامه‌ریزی کرد.\nپرسش: امید چه ارتباطی با تلاش دارد؟"],
+["گذشت","دو همکلاسی پس از یک اختلاف کوچک گفت‌وگو کردند و تصمیم گرفتند دوباره همکاری کنند.\nپرسش: گذشت چه زمانی مفید است؟"]
+];
+
+const facts=[
+["نور خورشید","نور خورشید حدود هشت دقیقه و بیست ثانیه طول می‌کشد تا به زمین برسد."],
+["اقیانوس‌ها","اقیانوس آرام بزرگ‌ترین اقیانوس زمین است."],
+["فوتبال","هر تیم فوتبال در شروع بازی یازده بازیکن در زمین دارد."],
+["ماه","ماه نور تولید نمی‌کند و نور خورشید را بازتاب می‌دهد."],
+["ادبیات","فردوسی سراینده شاهنامه است."],
+["تاریخ اسلام","هجرت پیامبر اسلام (ص) از مکه به مدینه رویدادی مهم در تاریخ اسلام است."],
+["قلب","قلب خون را در بدن به گردش درمی‌آورد."],
+["قطب‌نما","قطب‌نما برای تشخیص جهت‌ها به کار می‌رود."],
+["محیط زیست","صرفه‌جویی در آب به حفظ منابع طبیعی کمک می‌کند."],
+["زمین","زمین یکی از سیاره‌های منظومه شمسی است."],
+["ستاره‌ها","ستاره‌ها اجرامی هستند که از خود نور گسیل می‌کنند."],
+["کتابخانه","کتابخانه‌ها محل نگهداری و دسترسی به منابع دانشی‌اند."],
+["ورزش","گرم‌کردن پیش از ورزش به آماده‌شدن بدن کمک می‌کند."],
+["زبان فارسی","واژه‌نامه معنی و کاربرد واژه‌ها را توضیح می‌دهد."],
+["اینترنت","اینترنت شبکه‌ای جهانی برای تبادل اطلاعات است."],
+["تنوع زیستی","تنوع زیستی به گوناگونی جانداران و زیست‌بوم‌ها گفته می‌شود."],
+["عدد صفر","صفر در ارزش مکانی اعداد نقش مهمی دارد."],
+["هیمالیا","رشته‌کوه هیمالیا بلندترین رشته‌کوه جهان است."],
+["سلامت","خواب کافی و تغذیه متعادل به سلامت کمک می‌کنند."],
+["گفت‌وگو","گفت‌وگوی محترمانه به حل اختلاف‌ها کمک می‌کند."]
+];
+
+const quizzes={
+"عمومی":[["بزرگ‌ترین اقیانوس؟",["آرام","اطلس","هند"],0],["وسیله جهت‌یابی؟",["خط‌کش","قطب‌نما","دماسنج"],1]],
+"فوتبال":[["تعداد بازیکنان هر تیم در زمین؟",["۹","۱۰","۱۱"],2],["جام جهانی مردان معمولاً هر چند سال؟",["۲","۴","۵"],1]],
+"علوم":[["کدام اندام خون را پمپاژ می‌کند؟",["قلب","ریه","معده"],0],["آب در فشار معمول در چند درجه یخ می‌زند؟",["۰","۱۰","۱۰۰"],0]],
+"تاریخ اسلام":[["هجرت پیامبر از مکه به کجا بود؟",["مدینه","دمشق","بصره"],0],["قرآن به چه زبانی نازل شد؟",["فارسی","عربی","ترکی"],1]],
+"جغرافیا":[["بزرگ‌ترین قاره؟",["آسیا","اروپا","استرالیا"],0],["ایران در کدام قاره است؟",["آفریقا","آسیا","اروپا"],1]],
+"ادبیات":[["سراینده شاهنامه؟",["حافظ","فردوسی","سعدی"],1],["گلستان اثر کیست؟",["سعدی","مولوی","خیام"],0]]
+};
+
+let indexes={culture:0,facts:0};
+
+function getMembers(){
+ try{return JSON.parse(localStorage.getItem("royeshMembers")||"[]")}
+ catch(e){return []}
+}
+function saveMembers(a){localStorage.setItem("royeshMembers",JSON.stringify(a))}
+function current(){try{return JSON.parse(localStorage.getItem("royeshCurrent")||"null")}catch(e){return null}}
+function updateWelcome(){
+ const m=current();
+ document.getElementById("welcome").textContent=m?"خوش آمدی "+m.name+" عزیز!":"برای استفاده از بخش‌های اعضا ثبت‌نام کن.";
+}
+function show(id){
+ document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ if(id==="culture"||id==="facts")renderItem(id);
+ if(id==="account")renderAccount();
+ if(id==="quiz")renderQuiz();
+ if(id==="admin"){
+  document.getElementById("adminLogin").classList.remove("hidden");
+  document.getElementById("adminContent").classList.add("hidden");
+ }
+}
+function openMember(id){
+ if(!current()){
+  show("register");
+  document.getElementById("registerMessage").textContent="ابتدا نام نمایشی خود را ثبت کن.";
+  return;
+ }
+ show(id);
+}
+document.getElementById("registerForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const name=document.getElementById("memberName").value.trim();
+ if(!name)return;
+ let list=getMembers();
+ let user=list.find(x=>x.name.toLowerCase()===name.toLowerCase());
+ if(!user){
+  user={id:"m"+Date.now(),name:name,score:0,correct:0,answered:[]};
+  list.push(user);saveMembers(list);
+ }
+ localStorage.setItem("royeshCurrent",JSON.stringify(user));
+ document.getElementById("registerMessage").textContent="ثبت‌نام انجام شد. خوش آمدی "+name;
+ updateWelcome();
+ setTimeout(()=>show("home"),700);
+});
+function renderItem(type){
+ const arr=type==="culture"?stories:facts;
+ const i=indexes[type],item=arr[i];
+ document.getElementById(type+"Content").innerHTML=
+ "<h3>"+escapeHTML(item[0])+"</h3><p>"+escapeHTML(item[1]).replace(/\n/g,"<br>")+"</p>";
+ document.getElementById(type+"Count").textContent=(i+1)+" از "+arr.length;
+}
+function move(type,d){
+ const len=type==="culture"?stories.length:facts.length;
+ indexes[type]=(indexes[type]+d+len)%len;renderItem(type);
+}
+function renderAccount(){
+ const m=current(),el=document.getElementById("accountContent");
+ if(!m){el.textContent="هنوز ثبت‌نام نکرده‌ای.";return}
+ const fresh=getMembers().find(x=>x.id===m.id)||m;
+ el.innerHTML="<p>نام: "+escapeHTML(fresh.name)+"</p><p class='score'>امتیاز کل: "+fresh.score+"</p><p>پاسخ درست: "+fresh.correct+"</p>";
+}
+function logout(){localStorage.removeItem("royeshCurrent");updateWelcome();show("home")}
+function renderQuiz(){
+ const topic=document.getElementById("quizTopic").value;
+ const qs=quizzes[topic];
+ document.getElementById("quizResult").textContent="";
+ document.getElementById("quizContent").innerHTML=qs.map((q,i)=>
+ "<div class='item'><b>"+(i+1)+". "+escapeHTML(q[0])+"</b><br>"+
+ q[1].map((a,j)=>"<button class='secondary' onclick='answer("+i+","+j+")'>"+escapeHTML(a)+"</button>").join("")+
+ "<p id='answer"+i+"'></p></div>"
+ ).join("");
+}
+function answer(i,j){
+ const m=current(),topic=document.getElementById("quizTopic").value,q=quizzes[topic][i];
+ const list=getMembers(),idx=list.findIndex(x=>x.id===m.id);
+ if(idx<0)return;
+ const key=topic+"-"+i;
+ if(list[idx].answered.includes(key)){
+  document.getElementById("answer"+i).textContent="این سؤال قبلاً امتیاز گرفته است.";return;
+ }
+ if(j===q[2]){
+  list[idx].score+=10;list[idx].correct++;list[idx].answered.push(key);
+  saveMembers(list);localStorage.setItem("royeshCurrent",JSON.stringify(list[idx]));
+  document.getElementById("answer"+i).textContent="آفرین! ۱۰ امتیاز گرفتی.";
+ }else{
+  document.getElementById("answer"+i).textContent="پاسخ درست نیست؛ دوباره فکر کن.";
+ }
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 </script>
 
+<script>
+function saveFeedback(){
+ const text=document.getElementById("feedbackText").value.trim();
+ if(!text)return;
+ const arr=JSON.parse(localStorage.getItem("royeshFeedback")||"[]");
+ arr.push({
+  name:current()?.name||"مهمان",
+  text:text,
+  date:new Date().toLocaleDateString("fa-IR")
+ });
+ localStorage.setItem("royeshFeedback",JSON.stringify(arr));
+ document.getElementById("feedbackMessage").textContent="پیام در این مرورگر ذخیره شد.";
+ document.getElementById("feedbackText").value="";
+}
+function adminLogin(){
+ if(document.getElementById("adminPassword").value!==ADMIN_PASSWORD){
+  document.getElementById("adminMessage").textContent="رمز اشتباه است.";
+  return;
+ }
+ document.getElementById("adminLogin").classList.add("hidden");
+ document.getElementById("adminContent").classList.remove("hidden");
+ renderAdmin();
+}
+function renderAdmin(){
+ const list=getMembers();
+ document.getElementById("memberTotal").textContent="تعداد اعضای این مرورگر: "+list.length;
+ document.getElementById("memberList").innerHTML=list.length?
+ list.map(x=>"<div class='item'>"+escapeHTML(x.name)+" | امتیاز: "+x.score+" | پاسخ درست: "+x.correct+"</div>").join("")
+ :"هنوز عضوی ثبت‌نام نکرده است.";
+ const feedback=JSON.parse(localStorage.getItem("royeshFeedback")||"[]");
+ document.getElementById("feedbackList").innerHTML=feedback.length?
+ feedback.map(x=>"<div class='item'><b>"+escapeHTML(x.name)+"</b><br>"+escapeHTML(x.text)+"<br><small>"+escapeHTML(x.date)+"</small></div>").join("")
+ :"پیامی ثبت نشده است.";
+}
+function adminLogout(){
+ document.getElementById("adminPassword").value="";
+ document.getElementById("adminContent").classList.add("hidden");
+ document.getElementById("adminLogin").classList.remove("hidden");
+}
+updateWelcome();
+</script>
 </body>
 </html>
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>رویش | آگاهی، معرفت، امید</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Tahoma, sans-serif;
-  background: #f3f5f0;
-  color: #26352c;
-}
-
-header {
-  background: #124a32;
-  color: white;
-  text-align: center;
-  padding: 28px 15px;
-  border-bottom: 4px solid #d5ad54;
-}
-
-header h1 {
-  color: #e6c46f;
-  font-size: 32px;
-  margin: 5px;
-}
-
-header p {
-  margin: 8px;
-}
-
-.container {
-  max-width: 650px;
-  margin: auto;
-  padding: 18px;
-}
-
-.welcome {
-  background: white;
-  padding: 18px;
-  border-radius: 15px;
-  text-align: center;
-  margin-bottom: 18px;
-  box-shadow: 0 2px 9px #00000012;
-}
-
-.menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.menu button {
-  background: #15583b;
-  color: white;
-  border: 2px solid #d5ad54;
-  border-radius: 14px;
-  min-height: 100px;
-  padding: 12px 5px;
-  font-family: inherit;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.menu button:active {
-  background: #0c3826;
-}
-
-.page {
-  display: none;
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 15px;
-  line-height: 2.2;
-}
-
-.page h2 {
-  color: #15583b;
-}
-
-.story {
-  border: 1px solid #e3d3a9;
-  border-radius: 12px;
-  padding: 15px;
-  margin: 15px 0;
-  background: #fffdf7;
-}
-
-.story h3 {
-  color: #986f20;
-}
-
-.question {
-  background: #eef4ed;
-  padding: 12px;
-  border-radius: 10px;
-}
-
-.back {
-  background: #15583b;
-  color: white;
-  padding: 12px 25px;
-  border: 0;
-  border-radius: 10px;
-  font-family: inherit;
-  cursor: pointer;
-  margin-top: 15px;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #777;
-  font-size: 13px;
-}
-</style>
-</head>
-
-<body>
-
-<header>
-  <h1>🌱 رویش</h1>
-  <p>آگاهی، معرفت، امید</p>
-  <small>پایگاهی برای فرهنگ و اندیشه</small>
-</header>
-
-<div class="container">
-
-<section id="home">
-  <div class="welcome">
-    <h2>به رویش خوش آمدید</h2>
-    <p>دانستن، آغاز روییدن است.</p>
-    <p>در اینجا با فرهنگ، تاریخ و اندیشه آشنا می‌شویم.</p>
-  </div>
-
-  <div class="menu">
-    <button onclick="showPage('culture')">📚<br>مطالب فرهنگی</button>
-    <button onclick="showPage('register')">📝<br>ثبت‌نام اعضا</button>
-    <button onclick="showPage('notice')">📢<br>اطلاعیه‌ها</button>
-    <button onclick="showPage('news')">📰<br>اخبار</button>
-    <button onclick="showPage('competition')">🏆<br>مسابقات</button>
-    <button onclick="showPage('suggestion')">💬<br>پیشنهادها و انتقادات</button>
-    <button onclick="showPage('account')">👤<br>حساب کاربری</button>
-    <button onclick="showPage('contact')">☎️<br>ارتباط با مدیر</button>
-  </div>
-</section>
-
-<section id="culture" class="page">
-  <h2>📚 مطالب فرهنگی</h2>
-  <p>داستان‌ها و روایت‌هایی از تاریخ اسلام</p>
-
-  <div class="story">
-    <h3>۱. هجرت؛ آغاز فصلی تازه در تاریخ اسلام</h3>
-    <p>
-    در سال‌های آغازین دعوت اسلامی، مسلمانان در مکه
-    با مخالفت‌ها و فشارهای فراوان روبه‌رو بودند.
-    در چنین شرایطی، پیامبر اسلام (ص) به همراه
-    مسلمانان به سوی مدینه هجرت کردند.
-    </p>
-    <p>
-    مردم مدینه از مهاجران استقبال کردند و زمینه
-    تشکیل جامعه‌ای تازه را فراهم ساختند.
-    هجرت تنها یک سفر نبود؛ بلکه نقطه عطفی در
-    تاریخ اسلام و آغاز مرحله‌ای جدید بود.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. چرا هجرت یک رویداد تاریخی مهم بود؟</p>
-      <p>۲. مردم مدینه چه نقشی در این رویداد داشتند؟</p>
-      <p>۳. چرا هجرت مبدأ تقویم اسلامی شد؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۲. حضرت خدیجه (س)؛ همراه روزهای دشوار</h3>
-    <p>
-    حضرت خدیجه (س) از نخستین افرادی بودند که به
-    پیامبر اسلام ایمان آوردند. ایشان در سال‌های
-    نخست دعوت اسلامی، با حمایت و همراهی خود
-    نقش مهمی در پشتیبانی از پیامبر داشتند.
-    </p>
-    <p>
-    زندگی ایشان نشان می‌دهد که باور، وفاداری و
-    حمایت از حقیقت می‌تواند در لحظه‌های دشوار
-    اهمیت فراوانی داشته باشد.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. حمایت حضرت خدیجه چه اهمیتی داشت؟</p>
-      <p>۲. از زندگی ایشان چه ویژگی‌هایی می‌آموزیم؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۳. پیمان برادری در مدینه</h3>
-    <p>
-    پس از هجرت مسلمانان به مدینه، پیامبر اسلام
-    میان مهاجران و انصار پیمان برادری برقرار کردند.
-    این اقدام باعث تقویت همکاری و همدلی میان
-    مسلمانان شد.
-    </p>
-    <p>
-    مهاجران خانه و زندگی خود را در مکه ترک کرده
-    بودند و انصار با همراهی و کمک به آنان،
-    نمونه‌ای از همبستگی اجتماعی را نشان دادند.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. مهاجران و انصار چه تفاوتی داشتند؟</p>
-      <p>۲. چرا همبستگی اجتماعی اهمیت دارد؟</p>
-    </div>
-  </div>
-
-  <button class="back" onclick="goHome()">بازگشت به صفحه اصلی</button>
-</section>
-
-<section id="register" class="page">
-  <h2>📝 ثبت‌نام اعضا</h2>
-  <p>بخش ثبت‌نام اعضا در نسخه بعدی تکمیل خواهد شد.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="notice" class="page">
-  <h2>📢 اطلاعیه‌ها</h2>
-  <p>اطلاعیه‌های مجموعه رویش در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="news" class="page">
-  <h2>📰 اخبار</h2>
-  <p>اخبار فرهنگی و آموزشی در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="competition" class="page">
-  <h2>🏆 مسابقات</h2>
-  <p>مسابقات فرهنگی و علمی رویش به‌زودی معرفی می‌شوند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="suggestion" class="page">
-  <h2>💬 پیشنهادها و انتقادات</h2>
-  <p>از نظرات شما برای بهتر شدن رویش استقبال می‌کنیم.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="account" class="page">
-  <h2>👤 حساب کاربری</h2>
-  <p>امکانات حساب کاربری در نسخه بعدی اضافه می‌شود.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="contact" class="page">
-  <h2>☎️ ارتباط با مدیر</h2>
-  <p>راه‌های ارتباطی مجموعه در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-</div>
-
-<footer>
-  رویش | آگاهی، معرفت، امید
-</footer>
-
-<script>
-function showPage(id) {
-  document.getElementById('home').style.display = 'none';
-
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById(id).style.display = 'block';
-  window.scrollTo(0, 0);
-}
-
-function goHome() {
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById('home').style.display = 'block';
-  window.scrollTo(0, 0);
-}
-</script>
-
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>رویش | آگاهی، معرفت، امید</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Tahoma, sans-serif;
-  background: #f3f5f0;
-  color: #26352c;
-}
-
-header {
-  background: #124a32;
-  color: white;
-  text-align: center;
-  padding: 28px 15px;
-  border-bottom: 4px solid #d5ad54;
-}
-
-header h1 {
-  color: #e6c46f;
-  font-size: 32px;
-  margin: 5px;
-}
-
-header p {
-  margin: 8px;
-}
-
-.container {
-  max-width: 650px;
-  margin: auto;
-  padding: 18px;
-}
-
-.welcome {
-  background: white;
-  padding: 18px;
-  border-radius: 15px;
-  text-align: center;
-  margin-bottom: 18px;
-  box-shadow: 0 2px 9px #00000012;
-}
-
-.menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.menu button {
-  background: #15583b;
-  color: white;
-  border: 2px solid #d5ad54;
-  border-radius: 14px;
-  min-height: 100px;
-  padding: 12px 5px;
-  font-family: inherit;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.menu button:active {
-  background: #0c3826;
-}
-
-.page {
-  display: none;
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 15px;
-  line-height: 2.2;
-}
-
-.page h2 {
-  color: #15583b;
-}
-
-.story {
-  border: 1px solid #e3d3a9;
-  border-radius: 12px;
-  padding: 15px;
-  margin: 15px 0;
-  background: #fffdf7;
-}
-
-.story h3 {
-  color: #986f20;
-}
-
-.question {
-  background: #eef4ed;
-  padding: 12px;
-  border-radius: 10px;
-}
-
-.back {
-  background: #15583b;
-  color: white;
-  padding: 12px 25px;
-  border: 0;
-  border-radius: 10px;
-  font-family: inherit;
-  cursor: pointer;
-  margin-top: 15px;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #777;
-  font-size: 13px;
-}
-</style>
-</head>
-
-<body>
-
-<header>
-  <h1>🌱 رویش</h1>
-  <p>آگاهی، معرفت، امید</p>
-  <small>پایگاهی برای فرهنگ و اندیشه</small>
-</header>
-
-<div class="container">
-
-<section id="home">
-  <div class="welcome">
-    <h2>به رویش خوش آمدید</h2>
-    <p>دانستن، آغاز روییدن است.</p>
-    <p>در اینجا با فرهنگ، تاریخ و اندیشه آشنا می‌شویم.</p>
-  </div>
-
-  <div class="menu">
-    <button onclick="showPage('culture')">📚<br>مطالب فرهنگی</button>
-    <button onclick="showPage('register')">📝<br>ثبت‌نام اعضا</button>
-    <button onclick="showPage('notice')">📢<br>اطلاعیه‌ها</button>
-    <button onclick="showPage('news')">📰<br>اخبار</button>
-    <button onclick="showPage('competition')">🏆<br>مسابقات</button>
-    <button onclick="showPage('suggestion')">💬<br>پیشنهادها و انتقادات</button>
-    <button onclick="showPage('account')">👤<br>حساب کاربری</button>
-    <button onclick="showPage('contact')">☎️<br>ارتباط با مدیر</button>
-  </div>
-</section>
-
-<section id="culture" class="page">
-  <h2>📚 مطالب فرهنگی</h2>
-  <p>داستان‌ها و روایت‌هایی از تاریخ اسلام</p>
-
-  <div class="story">
-    <h3>۱. هجرت؛ آغاز فصلی تازه در تاریخ اسلام</h3>
-    <p>
-    در سال‌های آغازین دعوت اسلامی، مسلمانان در مکه
-    با مخالفت‌ها و فشارهای فراوان روبه‌رو بودند.
-    در چنین شرایطی، پیامبر اسلام (ص) به همراه
-    مسلمانان به سوی مدینه هجرت کردند.
-    </p>
-    <p>
-    مردم مدینه از مهاجران استقبال کردند و زمینه
-    تشکیل جامعه‌ای تازه را فراهم ساختند.
-    هجرت تنها یک سفر نبود؛ بلکه نقطه عطفی در
-    تاریخ اسلام و آغاز مرحله‌ای جدید بود.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. چرا هجرت یک رویداد تاریخی مهم بود؟</p>
-      <p>۲. مردم مدینه چه نقشی در این رویداد داشتند؟</p>
-      <p>۳. چرا هجرت مبدأ تقویم اسلامی شد؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۲. حضرت خدیجه (س)؛ همراه روزهای دشوار</h3>
-    <p>
-    حضرت خدیجه (س) از نخستین افرادی بودند که به
-    پیامبر اسلام ایمان آوردند. ایشان در سال‌های
-    نخست دعوت اسلامی، با حمایت و همراهی خود
-    نقش مهمی در پشتیبانی از پیامبر داشتند.
-    </p>
-    <p>
-    زندگی ایشان نشان می‌دهد که باور، وفاداری و
-    حمایت از حقیقت می‌تواند در لحظه‌های دشوار
-    اهمیت فراوانی داشته باشد.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. حمایت حضرت خدیجه چه اهمیتی داشت؟</p>
-      <p>۲. از زندگی ایشان چه ویژگی‌هایی می‌آموزیم؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۳. پیمان برادری در مدینه</h3>
-    <p>
-    پس از هجرت مسلمانان به مدینه، پیامبر اسلام
-    میان مهاجران و انصار پیمان برادری برقرار کردند.
-    این اقدام باعث تقویت همکاری و همدلی میان
-    مسلمانان شد.
-    </p>
-    <p>
-    مهاجران خانه و زندگی خود را در مکه ترک کرده
-    بودند و انصار با همراهی و کمک به آنان،
-    نمونه‌ای از همبستگی اجتماعی را نشان دادند.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. مهاجران و انصار چه تفاوتی داشتند؟</p>
-      <p>۲. چرا همبستگی اجتماعی اهمیت دارد؟</p>
-    </div>
-  </div>
-
-  <button class="back" onclick="goHome()">بازگشت به صفحه اصلی</button>
-</section>
-
-<section id="register" class="page">
-  <h2>📝 ثبت‌نام اعضا</h2>
-  <p>بخش ثبت‌نام اعضا در نسخه بعدی تکمیل خواهد شد.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="notice" class="page">
-  <h2>📢 اطلاعیه‌ها</h2>
-  <p>اطلاعیه‌های مجموعه رویش در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="news" class="page">
-  <h2>📰 اخبار</h2>
-  <p>اخبار فرهنگی و آموزشی در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="competition" class="page">
-  <h2>🏆 مسابقات</h2>
-  <p>مسابقات فرهنگی و علمی رویش به‌زودی معرفی می‌شوند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="suggestion" class="page">
-  <h2>💬 پیشنهادها و انتقادات</h2>
-  <p>از نظرات شما برای بهتر شدن رویش استقبال می‌کنیم.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="account" class="page">
-  <h2>👤 حساب کاربری</h2>
-  <p>امکانات حساب کاربری در نسخه بعدی اضافه می‌شود.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="contact" class="page">
-  <h2>☎️ ارتباط با مدیر</h2>
-  <p>راه‌های ارتباطی مجموعه در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-</div>
-
-<footer>
-  رویش | آگاهی، معرفت، امید
-</footer>
-
-<script>
-function showPage(id) {
-  document.getElementById('home').style.display = 'none';
-
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById(id).style.display = 'block';
-  window.scrollTo(0, 0);
-}
-
-function goHome() {
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById('home').style.display = 'block';
-  window.scrollTo(0, 0);
-}
-</script>
-
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>رویش | آگاهی، معرفت، امید</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Tahoma, sans-serif;
-  background: #f3f5f0;
-  color: #26352c;
-}
-
-header {
-  background: #124a32;
-  color: white;
-  text-align: center;
-  padding: 28px 15px;
-  border-bottom: 4px solid #d5ad54;
-}
-
-header h1 {
-  color: #e6c46f;
-  font-size: 32px;
-  margin: 5px;
-}
-
-header p {
-  margin: 8px;
-}
-
-.container {
-  max-width: 650px;
-  margin: auto;
-  padding: 18px;
-}
-
-.welcome {
-  background: white;
-  padding: 18px;
-  border-radius: 15px;
-  text-align: center;
-  margin-bottom: 18px;
-  box-shadow: 0 2px 9px #00000012;
-}
-
-.menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.menu button {
-  background: #15583b;
-  color: white;
-  border: 2px solid #d5ad54;
-  border-radius: 14px;
-  min-height: 100px;
-  padding: 12px 5px;
-  font-family: inherit;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.menu button:active {
-  background: #0c3826;
-}
-
-.page {
-  display: none;
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 15px;
-  line-height: 2.2;
-}
-
-.page h2 {
-  color: #15583b;
-}
-
-.story {
-  border: 1px solid #e3d3a9;
-  border-radius: 12px;
-  padding: 15px;
-  margin: 15px 0;
-  background: #fffdf7;
-}
-
-.story h3 {
-  color: #986f20;
-}
-
-.question {
-  background: #eef4ed;
-  padding: 12px;
-  border-radius: 10px;
-}
-
-.back {
-  background: #15583b;
-  color: white;
-  padding: 12px 25px;
-  border: 0;
-  border-radius: 10px;
-  font-family: inherit;
-  cursor: pointer;
-  margin-top: 15px;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #777;
-  font-size: 13px;
-}
-</style>
-</head>
-
-<body>
-
-<header>
-  <h1>🌱 رویش</h1>
-  <p>آگاهی، معرفت، امید</p>
-  <small>پایگاهی برای فرهنگ و اندیشه</small>
-</header>
-
-<div class="container">
-
-<section id="home">
-  <div class="welcome">
-    <h2>به رویش خوش آمدید</h2>
-    <p>دانستن، آغاز روییدن است.</p>
-    <p>در اینجا با فرهنگ، تاریخ و اندیشه آشنا می‌شویم.</p>
-  </div>
-
-  <div class="menu">
-    <button onclick="showPage('culture')">📚<br>مطالب فرهنگی</button>
-    <button onclick="showPage('register')">📝<br>ثبت‌نام اعضا</button>
-    <button onclick="showPage('notice')">📢<br>اطلاعیه‌ها</button>
-    <button onclick="showPage('news')">📰<br>اخبار</button>
-    <button onclick="showPage('competition')">🏆<br>مسابقات</button>
-    <button onclick="showPage('suggestion')">💬<br>پیشنهادها و انتقادات</button>
-    <button onclick="showPage('account')">👤<br>حساب کاربری</button>
-    <button onclick="showPage('contact')">☎️<br>ارتباط با مدیر</button>
-  </div>
-</section>
-
-<section id="culture" class="page">
-  <h2>📚 مطالب فرهنگی</h2>
-  <p>داستان‌ها و روایت‌هایی از تاریخ اسلام</p>
-
-  <div class="story">
-    <h3>۱. هجرت؛ آغاز فصلی تازه در تاریخ اسلام</h3>
-    <p>
-    در سال‌های آغازین دعوت اسلامی، مسلمانان در مکه
-    با مخالفت‌ها و فشارهای فراوان روبه‌رو بودند.
-    در چنین شرایطی، پیامبر اسلام (ص) به همراه
-    مسلمانان به سوی مدینه هجرت کردند.
-    </p>
-    <p>
-    مردم مدینه از مهاجران استقبال کردند و زمینه
-    تشکیل جامعه‌ای تازه را فراهم ساختند.
-    هجرت تنها یک سفر نبود؛ بلکه نقطه عطفی در
-    تاریخ اسلام و آغاز مرحله‌ای جدید بود.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. چرا هجرت یک رویداد تاریخی مهم بود؟</p>
-      <p>۲. مردم مدینه چه نقشی در این رویداد داشتند؟</p>
-      <p>۳. چرا هجرت مبدأ تقویم اسلامی شد؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۲. حضرت خدیجه (س)؛ همراه روزهای دشوار</h3>
-    <p>
-    حضرت خدیجه (س) از نخستین افرادی بودند که به
-    پیامبر اسلام ایمان آوردند. ایشان در سال‌های
-    نخست دعوت اسلامی، با حمایت و همراهی خود
-    نقش مهمی در پشتیبانی از پیامبر داشتند.
-    </p>
-    <p>
-    زندگی ایشان نشان می‌دهد که باور، وفاداری و
-    حمایت از حقیقت می‌تواند در لحظه‌های دشوار
-    اهمیت فراوانی داشته باشد.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. حمایت حضرت خدیجه چه اهمیتی داشت؟</p>
-      <p>۲. از زندگی ایشان چه ویژگی‌هایی می‌آموزیم؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۳. پیمان برادری در مدینه</h3>
-    <p>
-    پس از هجرت مسلمانان به مدینه، پیامبر اسلام
-    میان مهاجران و انصار پیمان برادری برقرار کردند.
-    این اقدام باعث تقویت همکاری و همدلی میان
-    مسلمانان شد.
-    </p>
-    <p>
-    مهاجران خانه و زندگی خود را در مکه ترک کرده
-    بودند و انصار با همراهی و کمک به آنان،
-    نمونه‌ای از همبستگی اجتماعی را نشان دادند.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. مهاجران و انصار چه تفاوتی داشتند؟</p>
-      <p>۲. چرا همبستگی اجتماعی اهمیت دارد؟</p>
-    </div>
-  </div>
-
-  <button class="back" onclick="goHome()">بازگشت به صفحه اصلی</button>
-</section>
-
-<section id="register" class="page">
-  <h2>📝 ثبت‌نام اعضا</h2>
-  <p>بخش ثبت‌نام اعضا در نسخه بعدی تکمیل خواهد شد.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="notice" class="page">
-  <h2>📢 اطلاعیه‌ها</h2>
-  <p>اطلاعیه‌های مجموعه رویش در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="news" class="page">
-  <h2>📰 اخبار</h2>
-  <p>اخبار فرهنگی و آموزشی در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="competition" class="page">
-  <h2>🏆 مسابقات</h2>
-  <p>مسابقات فرهنگی و علمی رویش به‌زودی معرفی می‌شوند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="suggestion" class="page">
-  <h2>💬 پیشنهادها و انتقادات</h2>
-  <p>از نظرات شما برای بهتر شدن رویش استقبال می‌کنیم.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="account" class="page">
-  <h2>👤 حساب کاربری</h2>
-  <p>امکانات حساب کاربری در نسخه بعدی اضافه می‌شود.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="contact" class="page">
-  <h2>☎️ ارتباط با مدیر</h2>
-  <p>راه‌های ارتباطی مجموعه در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-</div>
-
-<footer>
-  رویش | آگاهی، معرفت، امید
-</footer>
-
-<script>
-function showPage(id) {
-  document.getElementById('home').style.display = 'none';
-
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById(id).style.display = 'block';
-  window.scrollTo(0, 0);
-}
-
-function goHome() {
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById('home').style.display = 'block';
-  window.scrollTo(0, 0);
-}
-</script>
-
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>رویش | آگاهی، معرفت، امید</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Tahoma, sans-serif;
-  background: #f3f5f0;
-  color: #26352c;
-}
-
-header {
-  background: #124a32;
-  color: white;
-  text-align: center;
-  padding: 28px 15px;
-  border-bottom: 4px solid #d5ad54;
-}
-
-header h1 {
-  color: #e6c46f;
-  font-size: 32px;
-  margin: 5px;
-}
-
-header p {
-  margin: 8px;
-}
-
-.container {
-  max-width: 650px;
-  margin: auto;
-  padding: 18px;
-}
-
-.welcome {
-  background: white;
-  padding: 18px;
-  border-radius: 15px;
-  text-align: center;
-  margin-bottom: 18px;
-  box-shadow: 0 2px 9px #00000012;
-}
-
-.menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.menu button {
-  background: #15583b;
-  color: white;
-  border: 2px solid #d5ad54;
-  border-radius: 14px;
-  min-height: 100px;
-  padding: 12px 5px;
-  font-family: inherit;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.menu button:active {
-  background: #0c3826;
-}
-
-.page {
-  display: none;
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 15px;
-  line-height: 2.2;
-}
-
-.page h2 {
-  color: #15583b;
-}
-
-.story {
-  border: 1px solid #e3d3a9;
-  border-radius: 12px;
-  padding: 15px;
-  margin: 15px 0;
-  background: #fffdf7;
-}
-
-.story h3 {
-  color: #986f20;
-}
-
-.question {
-  background: #eef4ed;
-  padding: 12px;
-  border-radius: 10px;
-}
-
-.back {
-  background: #15583b;
-  color: white;
-  padding: 12px 25px;
-  border: 0;
-  border-radius: 10px;
-  font-family: inherit;
-  cursor: pointer;
-  margin-top: 15px;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #777;
-  font-size: 13px;
-}
-</style>
-</head>
-
-<body>
-
-<header>
-  <h1>🌱 رویش</h1>
-  <p>آگاهی، معرفت، امید</p>
-  <small>پایگاهی برای فرهنگ و اندیشه</small>
-</header>
-
-<div class="container">
-
-<section id="home">
-  <div class="welcome">
-    <h2>به رویش خوش آمدید</h2>
-    <p>دانستن، آغاز روییدن است.</p>
-    <p>در اینجا با فرهنگ، تاریخ و اندیشه آشنا می‌شویم.</p>
-  </div>
-
-  <div class="menu">
-    <button onclick="showPage('culture')">📚<br>مطالب فرهنگی</button>
-    <button onclick="showPage('register')">📝<br>ثبت‌نام اعضا</button>
-    <button onclick="showPage('notice')">📢<br>اطلاعیه‌ها</button>
-    <button onclick="showPage('news')">📰<br>اخبار</button>
-    <button onclick="showPage('competition')">🏆<br>مسابقات</button>
-    <button onclick="showPage('suggestion')">💬<br>پیشنهادها و انتقادات</button>
-    <button onclick="showPage('account')">👤<br>حساب کاربری</button>
-    <button onclick="showPage('contact')">☎️<br>ارتباط با مدیر</button>
-  </div>
-</section>
-
-<section id="culture" class="page">
-  <h2>📚 مطالب فرهنگی</h2>
-  <p>داستان‌ها و روایت‌هایی از تاریخ اسلام</p>
-
-  <div class="story">
-    <h3>۱. هجرت؛ آغاز فصلی تازه در تاریخ اسلام</h3>
-    <p>
-    در سال‌های آغازین دعوت اسلامی، مسلمانان در مکه
-    با مخالفت‌ها و فشارهای فراوان روبه‌رو بودند.
-    در چنین شرایطی، پیامبر اسلام (ص) به همراه
-    مسلمانان به سوی مدینه هجرت کردند.
-    </p>
-    <p>
-    مردم مدینه از مهاجران استقبال کردند و زمینه
-    تشکیل جامعه‌ای تازه را فراهم ساختند.
-    هجرت تنها یک سفر نبود؛ بلکه نقطه عطفی در
-    تاریخ اسلام و آغاز مرحله‌ای جدید بود.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. چرا هجرت یک رویداد تاریخی مهم بود؟</p>
-      <p>۲. مردم مدینه چه نقشی در این رویداد داشتند؟</p>
-      <p>۳. چرا هجرت مبدأ تقویم اسلامی شد؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۲. حضرت خدیجه (س)؛ همراه روزهای دشوار</h3>
-    <p>
-    حضرت خدیجه (س) از نخستین افرادی بودند که به
-    پیامبر اسلام ایمان آوردند. ایشان در سال‌های
-    نخست دعوت اسلامی، با حمایت و همراهی خود
-    نقش مهمی در پشتیبانی از پیامبر داشتند.
-    </p>
-    <p>
-    زندگی ایشان نشان می‌دهد که باور، وفاداری و
-    حمایت از حقیقت می‌تواند در لحظه‌های دشوار
-    اهمیت فراوانی داشته باشد.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. حمایت حضرت خدیجه چه اهمیتی داشت؟</p>
-      <p>۲. از زندگی ایشان چه ویژگی‌هایی می‌آموزیم؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۳. پیمان برادری در مدینه</h3>
-    <p>
-    پس از هجرت مسلمانان به مدینه، پیامبر اسلام
-    میان مهاجران و انصار پیمان برادری برقرار کردند.
-    این اقدام باعث تقویت همکاری و همدلی میان
-    مسلمانان شد.
-    </p>
-    <p>
-    مهاجران خانه و زندگی خود را در مکه ترک کرده
-    بودند و انصار با همراهی و کمک به آنان،
-    نمونه‌ای از همبستگی اجتماعی را نشان دادند.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. مهاجران و انصار چه تفاوتی داشتند؟</p>
-      <p>۲. چرا همبستگی اجتماعی اهمیت دارد؟</p>
-    </div>
-  </div>
-
-  <button class="back" onclick="goHome()">بازگشت به صفحه اصلی</button>
-</section>
-
-<section id="register" class="page">
-  <h2>📝 ثبت‌نام اعضا</h2>
-  <p>بخش ثبت‌نام اعضا در نسخه بعدی تکمیل خواهد شد.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="notice" class="page">
-  <h2>📢 اطلاعیه‌ها</h2>
-  <p>اطلاعیه‌های مجموعه رویش در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="news" class="page">
-  <h2>📰 اخبار</h2>
-  <p>اخبار فرهنگی و آموزشی در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="competition" class="page">
-  <h2>🏆 مسابقات</h2>
-  <p>مسابقات فرهنگی و علمی رویش به‌زودی معرفی می‌شوند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="suggestion" class="page">
-  <h2>💬 پیشنهادها و انتقادات</h2>
-  <p>از نظرات شما برای بهتر شدن رویش استقبال می‌کنیم.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="account" class="page">
-  <h2>👤 حساب کاربری</h2>
-  <p>امکانات حساب کاربری در نسخه بعدی اضافه می‌شود.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="contact" class="page">
-  <h2>☎️ ارتباط با مدیر</h2>
-  <p>راه‌های ارتباطی مجموعه در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-</div>
-
-<footer>
-  رویش | آگاهی، معرفت، امید
-</footer>
-
-<script>
-function showPage(id) {
-  document.getElementById('home').style.display = 'none';
-
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById(id).style.display = 'block';
-  window.scrollTo(0, 0);
-}
-
-function goHome() {
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById('home').style.display = 'block';
-  window.scrollTo(0, 0);
-}
-</script>
-
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>رویش | آگاهی، معرفت، امید</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Tahoma, sans-serif;
-  background: #f3f5f0;
-  color: #26352c;
-}
-
-header {
-  background: #124a32;
-  color: white;
-  text-align: center;
-  padding: 28px 15px;
-  border-bottom: 4px solid #d5ad54;
-}
-
-header h1 {
-  color: #e6c46f;
-  font-size: 32px;
-  margin: 5px;
-}
-
-header p {
-  margin: 8px;
-}
-
-.container {
-  max-width: 650px;
-  margin: auto;
-  padding: 18px;
-}
-
-.welcome {
-  background: white;
-  padding: 18px;
-  border-radius: 15px;
-  text-align: center;
-  margin-bottom: 18px;
-  box-shadow: 0 2px 9px #00000012;
-}
-
-.menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.menu button {
-  background: #15583b;
-  color: white;
-  border: 2px solid #d5ad54;
-  border-radius: 14px;
-  min-height: 100px;
-  padding: 12px 5px;
-  font-family: inherit;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.menu button:active {
-  background: #0c3826;
-}
-
-.page {
-  display: none;
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 15px;
-  line-height: 2.2;
-}
-
-.page h2 {
-  color: #15583b;
-}
-
-.story {
-  border: 1px solid #e3d3a9;
-  border-radius: 12px;
-  padding: 15px;
-  margin: 15px 0;
-  background: #fffdf7;
-}
-
-.story h3 {
-  color: #986f20;
-}
-
-.question {
-  background: #eef4ed;
-  padding: 12px;
-  border-radius: 10px;
-}
-
-.back {
-  background: #15583b;
-  color: white;
-  padding: 12px 25px;
-  border: 0;
-  border-radius: 10px;
-  font-family: inherit;
-  cursor: pointer;
-  margin-top: 15px;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #777;
-  font-size: 13px;
-}
-</style>
-</head>
-
-<body>
-
-<header>
-  <h1>🌱 رویش</h1>
-  <p>آگاهی، معرفت، امید</p>
-  <small>پایگاهی برای فرهنگ و اندیشه</small>
-</header>
-
-<div class="container">
-
-<section id="home">
-  <div class="welcome">
-    <h2>به رویش خوش آمدید</h2>
-    <p>دانستن، آغاز روییدن است.</p>
-    <p>در اینجا با فرهنگ، تاریخ و اندیشه آشنا می‌شویم.</p>
-  </div>
-
-  <div class="menu">
-    <button onclick="showPage('culture')">📚<br>مطالب فرهنگی</button>
-    <button onclick="showPage('register')">📝<br>ثبت‌نام اعضا</button>
-    <button onclick="showPage('notice')">📢<br>اطلاعیه‌ها</button>
-    <button onclick="showPage('news')">📰<br>اخبار</button>
-    <button onclick="showPage('competition')">🏆<br>مسابقات</button>
-    <button onclick="showPage('suggestion')">💬<br>پیشنهادها و انتقادات</button>
-    <button onclick="showPage('account')">👤<br>حساب کاربری</button>
-    <button onclick="showPage('contact')">☎️<br>ارتباط با مدیر</button>
-  </div>
-</section>
-
-<section id="culture" class="page">
-  <h2>📚 مطالب فرهنگی</h2>
-  <p>داستان‌ها و روایت‌هایی از تاریخ اسلام</p>
-
-  <div class="story">
-    <h3>۱. هجرت؛ آغاز فصلی تازه در تاریخ اسلام</h3>
-    <p>
-    در سال‌های آغازین دعوت اسلامی، مسلمانان در مکه
-    با مخالفت‌ها و فشارهای فراوان روبه‌رو بودند.
-    در چنین شرایطی، پیامبر اسلام (ص) به همراه
-    مسلمانان به سوی مدینه هجرت کردند.
-    </p>
-    <p>
-    مردم مدینه از مهاجران استقبال کردند و زمینه
-    تشکیل جامعه‌ای تازه را فراهم ساختند.
-    هجرت تنها یک سفر نبود؛ بلکه نقطه عطفی در
-    تاریخ اسلام و آغاز مرحله‌ای جدید بود.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. چرا هجرت یک رویداد تاریخی مهم بود؟</p>
-      <p>۲. مردم مدینه چه نقشی در این رویداد داشتند؟</p>
-      <p>۳. چرا هجرت مبدأ تقویم اسلامی شد؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۲. حضرت خدیجه (س)؛ همراه روزهای دشوار</h3>
-    <p>
-    حضرت خدیجه (س) از نخستین افرادی بودند که به
-    پیامبر اسلام ایمان آوردند. ایشان در سال‌های
-    نخست دعوت اسلامی، با حمایت و همراهی خود
-    نقش مهمی در پشتیبانی از پیامبر داشتند.
-    </p>
-    <p>
-    زندگی ایشان نشان می‌دهد که باور، وفاداری و
-    حمایت از حقیقت می‌تواند در لحظه‌های دشوار
-    اهمیت فراوانی داشته باشد.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. حمایت حضرت خدیجه چه اهمیتی داشت؟</p>
-      <p>۲. از زندگی ایشان چه ویژگی‌هایی می‌آموزیم؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۳. پیمان برادری در مدینه</h3>
-    <p>
-    پس از هجرت مسلمانان به مدینه، پیامبر اسلام
-    میان مهاجران و انصار پیمان برادری برقرار کردند.
-    این اقدام باعث تقویت همکاری و همدلی میان
-    مسلمانان شد.
-    </p>
-    <p>
-    مهاجران خانه و زندگی خود را در مکه ترک کرده
-    بودند و انصار با همراهی و کمک به آنان،
-    نمونه‌ای از همبستگی اجتماعی را نشان دادند.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. مهاجران و انصار چه تفاوتی داشتند؟</p>
-      <p>۲. چرا همبستگی اجتماعی اهمیت دارد؟</p>
-    </div>
-  </div>
-
-  <button class="back" onclick="goHome()">بازگشت به صفحه اصلی</button>
-</section>
-
-<section id="register" class="page">
-  <h2>📝 ثبت‌نام اعضا</h2>
-  <p>بخش ثبت‌نام اعضا در نسخه بعدی تکمیل خواهد شد.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="notice" class="page">
-  <h2>📢 اطلاعیه‌ها</h2>
-  <p>اطلاعیه‌های مجموعه رویش در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="news" class="page">
-  <h2>📰 اخبار</h2>
-  <p>اخبار فرهنگی و آموزشی در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="competition" class="page">
-  <h2>🏆 مسابقات</h2>
-  <p>مسابقات فرهنگی و علمی رویش به‌زودی معرفی می‌شوند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="suggestion" class="page">
-  <h2>💬 پیشنهادها و انتقادات</h2>
-  <p>از نظرات شما برای بهتر شدن رویش استقبال می‌کنیم.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="account" class="page">
-  <h2>👤 حساب کاربری</h2>
-  <p>امکانات حساب کاربری در نسخه بعدی اضافه می‌شود.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="contact" class="page">
-  <h2>☎️ ارتباط با مدیر</h2>
-  <p>راه‌های ارتباطی مجموعه در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-</div>
-
-<footer>
-  رویش | آگاهی، معرفت، امید
-</footer>
-
-<script>
-function showPage(id) {
-  document.getElementById('home').style.display = 'none';
-
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById(id).style.display = 'block';
-  window.scrollTo(0, 0);
-}
-
-function goHome() {
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById('home').style.display = 'block';
-  window.scrollTo(0, 0);
-}
-</script>
-
-</body>
-</htm
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>رویش | آگاهی، معرفت، امید</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Tahoma, sans-serif;
-  background: #f3f5f0;
-  color: #26352c;
-}
-
-header {
-  background: #124a32;
-  color: white;
-  text-align: center;
-  padding: 28px 15px;
-  border-bottom: 4px solid #d5ad54;
-}
-
-header h1 {
-  color: #e6c46f;
-  font-size: 32px;
-  margin: 5px;
-}
-
-header p {
-  margin: 8px;
-}
-
-.container {
-  max-width: 650px;
-  margin: auto;
-  padding: 18px;
-}
-
-.welcome {
-  background: white;
-  padding: 18px;
-  border-radius: 15px;
-  text-align: center;
-  margin-bottom: 18px;
-  box-shadow: 0 2px 9px #00000012;
-}
-
-.menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.menu button {
-  background: #15583b;
-  color: white;
-  border: 2px solid #d5ad54;
-  border-radius: 14px;
-  min-height: 100px;
-  padding: 12px 5px;
-  font-family: inherit;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.menu button:active {
-  background: #0c3826;
-}
-
-.page {
-  display: none;
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 15px;
-  line-height: 2.2;
-}
-
-.page h2 {
-  color: #15583b;
-}
-
-.story {
-  border: 1px solid #e3d3a9;
-  border-radius: 12px;
-  padding: 15px;
-  margin: 15px 0;
-  background: #fffdf7;
-}
-
-.story h3 {
-  color: #986f20;
-}
-
-.question {
-  background: #eef4ed;
-  padding: 12px;
-  border-radius: 10px;
-}
-
-.back {
-  background: #15583b;
-  color: white;
-  padding: 12px 25px;
-  border: 0;
-  border-radius: 10px;
-  font-family: inherit;
-  cursor: pointer;
-  margin-top: 15px;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #777;
-  font-size: 13px;
-}
-</style>
-</head>
-
-<body>
-
-<header>
-  <h1>🌱 رویش</h1>
-  <p>آگاهی، معرفت، امید</p>
-  <small>پایگاهی برای فرهنگ و اندیشه</small>
-</header>
-
-<div class="container">
-
-<section id="home">
-  <div class="welcome">
-    <h2>به رویش خوش آمدید</h2>
-    <p>دانستن، آغاز روییدن است.</p>
-    <p>در اینجا با فرهنگ، تاریخ و اندیشه آشنا می‌شویم.</p>
-  </div>
-
-  <div class="menu">
-    <button onclick="showPage('culture')">📚<br>مطالب فرهنگی</button>
-    <button onclick="showPage('register')">📝<br>ثبت‌نام اعضا</button>
-    <button onclick="showPage('notice')">📢<br>اطلاعیه‌ها</button>
-    <button onclick="showPage('news')">📰<br>اخبار</button>
-    <button onclick="showPage('competition')">🏆<br>مسابقات</button>
-    <button onclick="showPage('suggestion')">💬<br>پیشنهادها و انتقادات</button>
-    <button onclick="showPage('account')">👤<br>حساب کاربری</button>
-    <button onclick="showPage('contact')">☎️<br>ارتباط با مدیر</button>
-  </div>
-</section>
-
-<section id="culture" class="page">
-  <h2>📚 مطالب فرهنگی</h2>
-  <p>داستان‌ها و روایت‌هایی از تاریخ اسلام</p>
-
-  <div class="story">
-    <h3>۱. هجرت؛ آغاز فصلی تازه در تاریخ اسلام</h3>
-    <p>
-    در سال‌های آغازین دعوت اسلامی، مسلمانان در مکه
-    با مخالفت‌ها و فشارهای فراوان روبه‌رو بودند.
-    در چنین شرایطی، پیامبر اسلام (ص) به همراه
-    مسلمانان به سوی مدینه هجرت کردند.
-    </p>
-    <p>
-    مردم مدینه از مهاجران استقبال کردند و زمینه
-    تشکیل جامعه‌ای تازه را فراهم ساختند.
-    هجرت تنها یک سفر نبود؛ بلکه نقطه عطفی در
-    تاریخ اسلام و آغاز مرحله‌ای جدید بود.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. چرا هجرت یک رویداد تاریخی مهم بود؟</p>
-      <p>۲. مردم مدینه چه نقشی در این رویداد داشتند؟</p>
-      <p>۳. چرا هجرت مبدأ تقویم اسلامی شد؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۲. حضرت خدیجه (س)؛ همراه روزهای دشوار</h3>
-    <p>
-    حضرت خدیجه (س) از نخستین افرادی بودند که به
-    پیامبر اسلام ایمان آوردند. ایشان در سال‌های
-    نخست دعوت اسلامی، با حمایت و همراهی خود
-    نقش مهمی در پشتیبانی از پیامبر داشتند.
-    </p>
-    <p>
-    زندگی ایشان نشان می‌دهد که باور، وفاداری و
-    حمایت از حقیقت می‌تواند در لحظه‌های دشوار
-    اهمیت فراوانی داشته باشد.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. حمایت حضرت خدیجه چه اهمیتی داشت؟</p>
-      <p>۲. از زندگی ایشان چه ویژگی‌هایی می‌آموزیم؟</p>
-    </div>
-  </div>
-
-  <div class="story">
-    <h3>۳. پیمان برادری در مدینه</h3>
-    <p>
-    پس از هجرت مسلمانان به مدینه، پیامبر اسلام
-    میان مهاجران و انصار پیمان برادری برقرار کردند.
-    این اقدام باعث تقویت همکاری و همدلی میان
-    مسلمانان شد.
-    </p>
-    <p>
-    مهاجران خانه و زندگی خود را در مکه ترک کرده
-    بودند و انصار با همراهی و کمک به آنان،
-    نمونه‌ای از همبستگی اجتماعی را نشان دادند.
-    </p>
-    <div class="question">
-      <b>بخوان و بیندیش:</b>
-      <p>۱. مهاجران و انصار چه تفاوتی داشتند؟</p>
-      <p>۲. چرا همبستگی اجتماعی اهمیت دارد؟</p>
-    </div>
-  </div>
-
-  <button class="back" onclick="goHome()">بازگشت به صفحه اصلی</button>
-</section>
-
-<section id="register" class="page">
-  <h2>📝 ثبت‌نام اعضا</h2>
-  <p>بخش ثبت‌نام اعضا در نسخه بعدی تکمیل خواهد شد.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="notice" class="page">
-  <h2>📢 اطلاعیه‌ها</h2>
-  <p>اطلاعیه‌های مجموعه رویش در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="news" class="page">
-  <h2>📰 اخبار</h2>
-  <p>اخبار فرهنگی و آموزشی در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="competition" class="page">
-  <h2>🏆 مسابقات</h2>
-  <p>مسابقات فرهنگی و علمی رویش به‌زودی معرفی می‌شوند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="suggestion" class="page">
-  <h2>💬 پیشنهادها و انتقادات</h2>
-  <p>از نظرات شما برای بهتر شدن رویش استقبال می‌کنیم.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="account" class="page">
-  <h2>👤 حساب کاربری</h2>
-  <p>امکانات حساب کاربری در نسخه بعدی اضافه می‌شود.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-<section id="contact" class="page">
-  <h2>☎️ ارتباط با مدیر</h2>
-  <p>راه‌های ارتباطی مجموعه در این قسمت قرار می‌گیرند.</p>
-  <button class="back" onclick="goHome()">بازگشت</button>
-</section>
-
-</div>
-
-<footer>
-  رویش | آگاهی، معرفت، امید
-</footer>
-
-<script>
-function showPage(id) {
-  document.getElementById('home').style.display = 'none';
-
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById(id).style.display = 'block';
-  window.scrollTo(0, 0);
-}
-
-function goHome() {
-  document.querySelectorAll('.page').forEach(function(page) {
-    page.style.display = 'none';
-  });
-
-  document.getElementById('home').style.display = 'block';
-  window.scrollTo(0, 0);
-}
-</script>
-
-</body>
-</html>
-
